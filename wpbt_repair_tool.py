@@ -1,7 +1,14 @@
+from __future__ import annotations
+
 import ctypes  # Import ctypes so the program can call the Windows API to test elevation.
 import sys  # Import sys so the program can detect the current operating system and exit cleanly.
-import tkinter as tk  # Import tkinter so the program can build a native desktop GUI.
-from tkinter import messagebox  # Import messagebox so the program can show simple GUI errors when needed.
+
+try:  # Start a protected import block because tkinter may be unavailable in minimal Python installs.
+    import tkinter as tk  # Import tkinter so the program can build a native desktop GUI.
+    from tkinter import messagebox  # Import messagebox so the program can show simple GUI errors when needed.
+except ImportError:  # Catch the case where tkinter is unavailable.
+    tk = None  # Store None so the program can fall back to console output instead of crashing at import time.
+    messagebox = None  # Store None so the program can skip GUI dialogs when tkinter is unavailable.
 
 try:  # Start a protected import block because winreg exists only on Windows.
     import winreg  # Import winreg so the program can read and write the Windows registry on Windows systems.
@@ -80,6 +87,9 @@ def get_wpbt_state() -> tuple[str, str, bool]:  # Define a helper that returns t
 
 def show_platform_error_and_exit() -> None:  # Define a helper that shows the required non-Windows error and exits the program.
     message = f"{APP_TITLE} can only run on Windows."  # Prepare a clear unsupported-platform message.
+    if tk is None or messagebox is None:  # Check whether tkinter is available before attempting to create a GUI dialog.
+        print(message)  # Fall back to printing the message when the GUI toolkit is unavailable.
+        raise SystemExit(1)  # Exit with a non-zero status because the platform is unsupported.
     try:  # Start a protected block because tkinter dialogs may fail in a headless context.
         root = tk.Tk()  # Create a temporary hidden root window so tkinter can display the error dialog.
         root.withdraw()  # Hide the temporary root window so only the error dialog is shown.
@@ -181,6 +191,9 @@ class WpbtRepairApp:  # Define the main GUI application class.
 def main() -> None:  # Define the application entry point.
     if not is_supported_windows_platform():  # Check whether the script is running on supported Windows.
         show_platform_error_and_exit()  # Show the required unsupported-platform error and exit immediately.
+    if tk is None:  # Check whether tkinter is available before trying to create the GUI.
+        print(f"{APP_TITLE} requires the Python tkinter package.")  # Explain the missing GUI dependency in a simple console message.
+        raise SystemExit(1)  # Exit with a non-zero status because the application cannot open its window.
     root = tk.Tk()  # Create the tkinter root window.
     WpbtRepairApp(root)  # Build the application UI.
     root.mainloop()  # Enter the tkinter event loop.
