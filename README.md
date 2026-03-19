@@ -1,6 +1,6 @@
 # WPBT Vulnerability Repair Tool
 
-Small open-source Windows utility built with Python and Tkinter for checking and applying the registry-based WPBT mitigation.
+Small open-source Windows (Python and Tkinter) utility that allows end users to check and apply registry-based WPBT mitigation.
 
 ## What it does
 
