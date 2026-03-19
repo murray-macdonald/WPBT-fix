@@ -27,10 +27,40 @@ This utility is Windows-only. On non-Windows platforms it shows an error and exi
 
 ## Packaging with PyInstaller
 
-A typical single-file windowed build command is:
+A Windows build should be produced on a Windows machine, not from Linux/WSL. This repo includes:
 
-```bash
-pyinstaller --onefile --windowed --name "WPBT Vulnerability Repair Tool" wpbt_repair_tool.py
+- `wpbt_repair_tool.spec` for PyInstaller
+- `build_windows.ps1` to install PyInstaller and build the `.exe`
+- `sign_windows.ps1` to Authenticode-sign the built executable with `signtool.exe`
+
+### Build on Windows
+
+From PowerShell in the repo root:
+
+```powershell
+.\build_windows.ps1 -Clean
 ```
 
-The program uses only Python standard library modules, which keeps packaging straightforward.
+Output:
+
+- `dist\WPBT Vulnerability Repair Tool.exe`
+
+### Sign on Windows
+
+If your certificate is installed in the Windows certificate store:
+
+```powershell
+.\sign_windows.ps1 -FilePath ".\dist\WPBT Vulnerability Repair Tool.exe" -CertificateThumbprint "<thumbprint>"
+```
+
+If you have a `.pfx` file:
+
+```powershell
+.\sign_windows.ps1 -FilePath ".\dist\WPBT Vulnerability Repair Tool.exe" -PfxPath "C:\path\to\certificate.pfx" -PfxPassword "<password>"
+```
+
+### Notes
+
+- `signtool.exe` is typically installed with the Windows SDK.
+- Timestamping is enabled by default so the signature remains valid after certificate expiry.
+- The program uses only Python standard library modules, which keeps packaging straightforward.
